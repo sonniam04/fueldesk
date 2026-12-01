@@ -17,7 +17,7 @@ const server = http.createServer(app);
 //socket
 const io = new Server(server, {
     cors: {
-        origin: "http://localhost:5173",
+        origin: process.env.CLIENT_ORIGIN || "http://localhost:5173",
         methods: ["GET", "POST"],
         credentials: true
     }
@@ -37,7 +37,6 @@ io.on('connection', (socket) => {
         socket.broadcast.emit('goto-interface',{ id: data.id})
     })
     socket.on('changePage',(data) => {
-        console.log(data.current)
         socket.emit('page-res', { current: data.current });
 
     })

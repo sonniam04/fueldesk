@@ -1,6 +1,7 @@
+import { API_URL } from "../../../config";
 export const fetchGetData = async () => {
     try {
-        const response = await fetch("http://localhost:3000/main/Manager", {
+        const response = await fetch(`${API_URL}/main/Manager`, {
             method: "GET",
             headers: {
                 "Content-Type": "application/json"

@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
 const Finance = require('../models/financeModel');
-const { now } = require('mongoose');
 
 router.post('/apiFinance', async (req, res) => {
     const { data } = req.body;
@@ -10,7 +9,6 @@ router.post('/apiFinance', async (req, res) => {
     }
     const { typeFuel, price, fuelAmount, paymentMethod, transactionDate } = data;
     // ตรวจสอบว่า typeFuel, price, fuelAmount, paymentMethod มีค่าหรือไม่
-    console.log(typeFuel)
     if (!typeFuel || !price || !fuelAmount || !paymentMethod) {
         return res.status(400).json({ message: "Missing required fields" });
     }
@@ -51,16 +49,14 @@ router.get('/apiFinance', async (req, res) => {
         const dataYesterday = await Finance.find({
             transactionDate: { $gte: yesterday, $lt: today }
         }).sort({ transactionDate: 1 });
-        // แปลงวันที่เป็น "DD/MM/YYYY" แล้วส่งออก
-        const formattedDataToday = dataToday.map(item => ({
-            typeFuel: item.typeFuel,
-            price: item.price,
-            fuelAmount: item.fuelAmount,
-            paymentMethod: item.paymentMethod,
-            transactionDate: new Date(item.transactionDate).toLocaleDateString("en-GB")
-        }));
+        const weekAgo = new Date(today);
+        weekAgo.setDate(weekAgo.getDate() - 6);
+        const dataLastWeek = await Finance.find({
+            transactionDate: { $gte: weekAgo, $lt: tomorrow }
+        }).sort({ transactionDate: 1 });
 
-        const formattedDataYesterday = dataYesterday.map(item => ({
+        // แปลงวันที่เป็น "DD/MM/YYYY" แล้วส่งออก
+        const format = (rows) => rows.map(item => ({
             typeFuel: item.typeFuel,
             price: item.price,
             fuelAmount: item.fuelAmount,
@@ -69,8 +65,9 @@ router.get('/apiFinance', async (req, res) => {
         }));
 
         res.json({
-            today: formattedDataToday,
-            yesterday: formattedDataYesterday
+            today: format(dataToday),
+            yesterday: format(dataYesterday),
+            lastWeek: format(dataLastWeek)
         });
     } catch (error) {
         res.status(500).json({ error: "Internal Server Error" });
@@ -80,7 +77,7 @@ router.get('/apiFinance', async (req, res) => {
 
 router.get('/apiFinanceAll', async (req, res) => {
     try {
-        const data = await Finance.find({})
+        const data = await Finance.find({}).sort({ transactionDate: -1 })
         const formattedData = data.map(item => ({
             typeFuel: item.typeFuel,
             price: item.price,

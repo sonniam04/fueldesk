@@ -1,4 +1,12 @@
+import { API_URL } from "../../config";
 import { useState, useRef, useEffect } from "react";
+
+const FUEL_NAMES = {
+    gasohol95: "Gasohol 95",
+    gasohol91: "Gasohol 91",
+    gasoholE20: "Gasohol E20",
+    gasoholE85: "Gasohol E85",
+};
 
 function NumberPad({ FuelType }) {
     const [input, setInput] = useState("0");
@@ -8,7 +16,7 @@ function NumberPad({ FuelType }) {
     const startTime = useRef(null);
     const fuelRate = 0.2;
     const [fuelPrice,setFuelPrice] = useState(35);
-    const [paymentMethod, setPaymentMethod] = useState("");
+    const [paymentMethod, setPaymentMethod] = useState("Cash");
     const [typeFuel, setTypeFuel] = useState(FuelType);
 
     // ฟังก์ชันสำหรับรีเซ็ตข้อมูลทั้งหมด
@@ -33,7 +41,7 @@ function NumberPad({ FuelType }) {
     useEffect(() => {
         const fetchPrices = async () => {
             try {
-                const response = await fetch("http://localhost:3000/apiPrice", { credentials: "include" });
+                const response = await fetch(`${API_URL}/apiPrice`, { credentials: "include" });
                 const result = await response.json();
                 if (response.ok) {
                     switch (FuelType) {
@@ -74,7 +82,7 @@ function NumberPad({ FuelType }) {
         // ฟังก์ชันเพื่อส่งข้อมูลไปยังเซิร์ฟเวอร์
         const fetchGetData = async () => {
             try {
-                const response = await fetch("http://localhost:3000/apiFinance", {
+                const response = await fetch(`${API_URL}/apiFinance`, {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json"
@@ -158,25 +166,32 @@ function NumberPad({ FuelType }) {
 
 
     return (
-        <div className="flex flex-col justify-center items-center mx-auto pt-20 p-6">
-            <div className="w-full max-w-[300px] mb-4">
+        <div className="flex flex-col justify-center items-center mx-auto pt-10 p-6">
+          <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-8 w-[380px]">
+            <div className="flex items-baseline justify-between mb-5">
+                <h2 className="text-xl font-bold text-gray-800">{FUEL_NAMES[typeFuel] ?? typeFuel}</h2>
+                <span className="text-sm text-gray-500">฿{Number(fuelPrice).toFixed(2)} / L</span>
+            </div>
+            <div className="w-full mb-3">
+                <label className="text-xs font-medium text-gray-500">Amount (฿)</label>
                 <input
                     type="text"
                     value={parseFloat(input).toFixed(2)}
                     readOnly
-                    className="w-full p-4 text-right text-xl border border-gray-300 rounded-lg"
+                    className="w-full p-4 text-right text-2xl font-mono border border-gray-300 rounded-xl bg-gray-50"
                 />
             </div>
-            <div className="w-full max-w-[300px] mb-4">
+            <div className="w-full mb-5">
+                <label className="text-xs font-medium text-gray-500">Dispensed (litres)</label>
                 <input
                     type="text"
                     value={fuelAmount.toFixed(2)} // แสดงจำนวนทศนิยม 2 ตำแหน่ง
                     readOnly
-                    className="w-full p-4 text-right text-xl border border-gray-300 rounded-lg"
+                    className="w-full p-4 text-right text-2xl font-mono border border-gray-300 rounded-xl bg-gray-50"
                 />
             </div>
 
-            <div className="grid grid-cols-3 gap-4">
+            <div className="grid grid-cols-3 gap-3">
                 {[...Array(9)].map((_, i) => (
                     <button
                         key={i}
@@ -206,7 +221,7 @@ function NumberPad({ FuelType }) {
                 </button>
                 <button
                     onClick={handleReset}
-                    className="p-4 bg-green-500 text-white rounded-lg text-xl hover:bg-green-600 transition"
+                    className="p-4 bg-gray-500 text-white rounded-lg text-xl hover:bg-gray-600 transition"
                 >
                     reset
                 </button>
@@ -220,25 +235,29 @@ function NumberPad({ FuelType }) {
                 </button>
             </div>
 
-            {/* แสดงปริมาณน้ำมันที่จ่าย */}
-            {fuelAmount > 0 && (
-                <div className="mt-4">
-                    <p>น้ำมันที่จ่ายไป: {fuelAmount.toFixed(2)} ลิตร</p>
-                    <p>ราคา: {price.toFixed(2)} บาท</p>
-                </div>
-            )}
-
-            <div>
+            <div className="mt-5">
+                <label htmlFor="paymentMethod" className="text-xs font-medium text-gray-500">Payment method</label>
                 <select
                     name="paymentMethod"
                     id="paymentMethod"
+                    value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value)}
+                    className="w-full mt-1 p-3 border border-gray-300 rounded-xl bg-white"
                 >
                     <option value="Cash">Cash</option>
                     <option value="Banking">Banking</option>
                     <option value="CreditCard">Credit Card</option>
                 </select>
             </div>
+
+            {/* แสดงปริมาณน้ำมันที่จ่าย */}
+            {fuelAmount > 0 && (
+                <div className="mt-5 p-4 rounded-xl bg-blue-50 text-blue-900">
+                    <p>น้ำมันที่จ่ายไป: <b>{fuelAmount.toFixed(2)}</b> ลิตร</p>
+                    <p>ราคา: <b>{price.toFixed(2)}</b> บาท</p>
+                </div>
+            )}
+          </div>
         </div>
     );
 }

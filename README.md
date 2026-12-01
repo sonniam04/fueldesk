@@ -80,7 +80,7 @@ Requires Node.js 18+ and MongoDB running on `localhost:27017`.
 cd back-end
 cp .env.example .env        # then set SESSION_SECRET and JWT_SECRET to random values
 npm install
-node server.js
+npm start
 
 # 2. front-end (http://localhost:5173)
 cd ../front-end
@@ -88,17 +88,20 @@ npm install
 npm run dev
 ```
 
-Seed a manager, a cashier and starting prices (the app has no sign-up page):
+Seed demo data — a manager, a cashier, prices and two weeks of sales (the app has no sign-up page):
 
 ```bash
-mongosh pttDB --eval '
-db.users.insertMany([
-  { username: "manager", password: "manager123", name: "Demo Manager", position: "Manager" },
-  { username: "cashier", password: "cashier123", name: "Demo Cashier", position: "Cashier" }
-]);
-db.prices.insertOne({ gasohol95: 35.05, gasohol91: 34.68, gasoholE85: 32.39, gasoholE20: 30.95 });
-'
+cd back-end
+npm run seed              # skips if the DB already has users
+npm run seed -- --reset   # wipe users, prices and sales, then seed again
 ```
+
+Demo accounts: `manager` / `manager123` and `cashier` / `cashier123`.
+
+| Variable | Where | Default | Purpose |
+|---|---|---|---|
+| `CLIENT_ORIGIN` | back-end/.env | `http://localhost:5173` | Front-end origin allowed by CORS and Socket.IO |
+| `VITE_API_URL` | front-end/.env | `http://localhost:3000` | Back-end URL used by the API calls and the socket |
 
 Open http://localhost:5173 and sign in as the manager in one window and the cashier in another to try the real-time flow.
 
@@ -106,5 +109,4 @@ Open http://localhost:5173 and sign in as the manager in one window and the cash
 
 - Hash passwords (Argon2/bcrypt) and require a valid token on every API route
 - Persist fuel stock in the database and reduce it on each sale
-- Move API and socket URLs into environment variables
 - Add tests and a Docker Compose setup

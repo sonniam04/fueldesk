@@ -1,86 +1,43 @@
 import { useState, useEffect } from "react";
 import { socket } from "../../socket";
 
+const MENU = {
+    Cashier: ["Fuel Dispenser"],
+    Manager: ["Fuel Dispenser", "Sale Report", "Set Price Fuel", "Fuel Stock"],
+};
+
 function Sidebar({ position }) {
-    const [menuItems, setMenuItems] = useState([]);
-    const [isOpen, setIsOpen] = useState(true);
-    const [stateModel, setStateModel] = useState("");
+    const menuItems = MENU[position] ?? [];
+    const [stateModel, setStateModel] = useState("Fuel Dispenser");
 
+    // keep the highlighted item in sync with the page the server confirms
     useEffect(() => {
-        if (position === "Cashier") {
-            setMenuItems(["Fuel Dispenser"]);
-        } else if (position === "Manager") {
-            setMenuItems(["Fuel Dispenser", "Sale Report", "Set Price Fuel", "Fuel Stock"]);
-        }
+        const onPage = (data) => setStateModel(data.current);
+        socket.on("page-res", onPage);
+        return () => socket.off("page-res", onPage);
+    }, []);
 
-        // โหลดค่าจาก localStorage
-        const savedState = localStorage.getItem("sidebarState");
-        if (savedState) {
-            setIsOpen(JSON.parse(savedState));
-        }
-    }, [position]);
-
-    // ฟังก์ชั่น toggle Sidebar
-    const toggleSidebar = () => {
-        setIsOpen((prev) => !prev);
-    };
-
-    // บันทึกสถานะ Sidebar ลง localStorage
-    useEffect(() => {
-        localStorage.setItem("sidebarState", JSON.stringify(isOpen));
-    }, [isOpen]);
-
-    // ฟังก์ชันเปลี่ยนหน้า
-    const changePage = (item) => {
-        setStateModel(item);
-    };
-
-    // ส่งข้อมูลไปยัง socket เมื่อ stateModel เปลี่ยน
-    useEffect(() => {
-        if (stateModel) {
-            console.log("Changing page to:", stateModel);
-            socket.emit("changePage", { current: stateModel });
-        }
-    }, [stateModel]);
+    const changePage = (item) => socket.emit("changePage", { current: item });
 
     return (
-        <div
-            className={`${isOpen ? "w-[250px]" : "w-[50px]"
-                } h-full bg-gradient-to-b from-blue-500 to-blue-700 fixed top-0 left-0 z-20 border-r-2 border-solid border-gray-500 transition-all duration-300`}
-        >
-            <div className="w-full flex justify-center p-4">
-                {isOpen && (
-                    <img
-                        src="https://www.pttplc.com/uploads/About/logo_PTT_3.png"
-                        alt="Logo"
-                        className="w-20"
-                    />
-                )}
+        <aside className="w-[250px] h-full bg-gradient-to-b from-blue-600 to-blue-800 fixed top-0 left-0 z-20 shadow-xl">
+            <div className="h-16 flex items-center gap-2 px-6 text-white border-b border-white/10">
+                <span className="text-2xl" aria-hidden>⛽</span>
+                <span className="text-xl font-bold tracking-wide">FuelDesk</span>
             </div>
-
-            {/* ปุ่ม toggle */}
-            <div className="absolute top-4 right-0">
-                <button
-                    onClick={toggleSidebar}
-                    className="bg-blue-600 text-white px-2 py-1 rounded-md shadow-md"
-                >
-                    {isOpen ? "X" : ">"}
-                </button>
-            </div>
-
-            {/* เมนู */}
-            <div className="mt-8">
-                {menuItems.map((item, index) => (
-                    <div key={index} className="w-full flex justify-center p-4">
-                        {isOpen && (
-                            <p className="text-white cursor-pointer" onClick={() => changePage(item)}>
-                                {item}
-                            </p>
-                        )}
-                    </div>
+            <nav className="mt-4 px-4 flex flex-col gap-1">
+                {menuItems.map((item) => (
+                    <button
+                        key={item}
+                        className={`w-full text-left text-white px-4 py-3 rounded-xl transition ${stateModel === item ? "bg-white/20 font-semibold" : "hover:bg-white/10"}`}
+                        onClick={() => changePage(item)}
+                    >
+                        {item}
+                    </button>
                 ))}
-            </div>
-        </div>
+            </nav>
+            <p className="absolute bottom-4 left-6 text-xs text-blue-200">Signed in as {position}</p>
+        </aside>
     );
 }
 

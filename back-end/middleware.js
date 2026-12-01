@@ -4,7 +4,7 @@ require('dotenv').config();
 //cors
 const cors = require('cors');
 const corsMiddleware = cors({
-    origin: 'http://localhost:5173',
+    origin: process.env.CLIENT_ORIGIN || 'http://localhost:5173',
     credentials: true,               
 });
 

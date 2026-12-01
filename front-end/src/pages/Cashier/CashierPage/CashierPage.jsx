@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 //components
 import Nav from '../../../components/main/navBar';
 import Sidebar from '../../../components/main/sideBar';
@@ -16,14 +16,9 @@ function CashierPage() {
     const user = { position, Username };
     const [FuelType, setFuelType] = useState("");
     useEffect(() => {
-        socket.on('page-res', (data) => {
-            console.log("Received page update:", data.current);
-            setPage(data.current);
-        });
         //ย้ายไปหน้าจ่ายน้ำมัน
         socket.on('goto-interface', (data) => {
             setCurrentState("State");
-            console.log(111)
             setFuelType(data.id)
         });
         const fetchData = async () => {
@@ -44,7 +39,9 @@ function CashierPage() {
         <>
             <Sidebar {...user} />
             <Nav {...user} />
+            <main className="ml-[250px] pt-16 min-h-screen bg-gray-50">
             {currentState === 'State' ? (<NumberPad FuelType={FuelType} />) : (<FuelTypeC />)}
+            </main>
         </>
     );
 }

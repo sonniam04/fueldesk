@@ -18,7 +18,6 @@ function ManagerMain() {
 
     useEffect(() => {
         socket.on('page-res', (data) => {
-            console.log("Received page update:", data.current);
             setPage(data.current);
         });
         //ย้ายไปหน้าจ่ายน้ำมัน
@@ -41,6 +40,7 @@ function ManagerMain() {
         <>
             <Sidebar {...userdata} />
             <Nav {...userdata} />
+            <main className="ml-[250px] pt-16 min-h-screen bg-gray-50">
             {page === 'Fuel Dispenser' ? (
                 <FuelTypeM />
             ) : page === 'Set Price Fuel' ? (
@@ -50,6 +50,7 @@ function ManagerMain() {
             ) : (
                 <Dashboard />
             )}
+            </main>
 
 
         </>

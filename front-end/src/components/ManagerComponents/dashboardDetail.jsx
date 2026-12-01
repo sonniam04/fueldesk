@@ -1,11 +1,12 @@
+import { API_URL } from "../../config";
 import { useState, useEffect } from "react";
 import { BarChart, Bar, XAxis, YAxis, Tooltip, Legend, ResponsiveContainer } from 'recharts';
 
 function DashboardDetail({ dataProp, data }) {
     const [filteredTransactions, setFilteredTransactions] = useState([]);
-    const [filteredChartData, setFilteredChartData] = useState([]);
+    const [, setFilteredChartData] = useState([]);
     const [date, setDate] = useState();
-    const [dataAllChart, setDataAllChart] = useState([]);
+    const [, setDataAllChart] = useState([]);
     const [dataAll, setDataAll] = useState([]);
     const [displayData, setDisplayData] = useState([])
     const [displayDataChart, setDisplayDataChart] = useState([])
@@ -68,7 +69,7 @@ function DashboardDetail({ dataProp, data }) {
         
         const fetchData = async () => {
             try {
-                const response = await fetch("http://localhost:3000/apiFinanceAll", {
+                const response = await fetch(`${API_URL}/apiFinanceAll`, {
                     method: "GET",
                     headers: {
                         "Content-Type": "application/json",
@@ -160,7 +161,7 @@ function DashboardDetail({ dataProp, data }) {
                                 <YAxis />
                                 <Tooltip />
                                 <Legend />
-                                <Bar dataKey="sales" fill="#facc15" />
+                                <Bar dataKey="sales" fill="#2563eb" radius={[6, 6, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     ) : (
@@ -170,7 +171,7 @@ function DashboardDetail({ dataProp, data }) {
                                 <YAxis />
                                 <Tooltip />
                                 <Legend />
-                                <Bar dataKey="sales" fill="#facc15" />
+                                <Bar dataKey="sales" fill="#2563eb" radius={[6, 6, 0, 0]} />
                             </BarChart>
                         </ResponsiveContainer>
                     )}
